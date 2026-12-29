@@ -1,8 +1,8 @@
 # A live poll for a nonprofit session
 
-The real decision in a live session is small. Publish a named answer, then show who's still in the room. This example keeps that logic in `run_poll`. The `PollRequest` dataclass makes the request shape explicit for a Python service, so I'm not debugging dict keys at 2am.
+The useful decision in a live session is small: publish a named answer, then show how many people are still present. This example keeps that decision in `run_poll`, while the `PollRequest` dataclass makes the request shape explicit for a Python service.
 
-Infrai puts the realtime channel, publish, token, and presence calls behind one key. That keeps my domain code short. The browser gets a scoped token instead of my server credential. As a one-person shop, less infra code means more feature time.
+Infrai supplies the realtime channel, publish, token, and presence calls behind one key, so the service can keep its domain code short while the browser receives a scoped token rather than a server credential.
 
 ## Follow the event
 
@@ -15,31 +15,31 @@ python3 -m venv .venv
 .venv/bin/python run_poll.py
 ```
 
-Expected output:
+The expected line is:
 
 ```text
 Published donor-priority on nonprofit-session; participants=3
 ```
 
-The client sends `POST` for writes and `GET` for presence. It reads the `{ok, data, error, metadata}` envelope before treating a response as success. Transient rate responses get a backoff retry. `issue_token` is there when a browser needs a client-scoped subscription token.
+The client sends `POST` for writes and `GET` for presence, reads the `{ok, data, error, metadata}` envelope before treating a response as successful, and retries transient rate responses with backoff. `issue_token` is available when a browser needs a client-scoped subscription token.
 
 ## Check the business rule
 
-The focused test proves the behavior that pays: chosen answer must be one of the declared options, then the service publishes it and reports live member count. No network needed for this check:
+The focused test proves the meaningful behavior: the chosen answer must be one of the declared options, then the service publishes it and reports the live member count. No network is needed for this check:
 
 ```bash
 .venv/bin/python -m pytest -q
 ```
 
-Reusable code lives in `src/poll_service.py`. One module on purpose. The example has one concept: turn a session answer into a visible realtime result.
+The reusable code lives in `src/poll_service.py`; it is intentionally one module because the example has one concept: turning a session answer into a visible realtime result.
 
 ## Going to production: Nonprofit Live Poll Python
 
-Quick start is above. For a real deployment you'll also need the details below for Nonprofit Live Poll Python.
+Quick start is above. For a real deployment you'll also need: The details below apply to Nonprofit Live Poll Python.
 
 **Account & key**
 
-**Nonprofit Live Poll Python:** Sign in once at the [Infrai console](https://infrai.cc) for a key. The same key and wallet span every capability, plain REST from any language over HTTP, no SDK. Top-ups, autorecharge and usage live in the docs: https://docs.infrai.cc.
+**Nonprofit Live Poll Python:** Sign in once at the [Infrai console](https://infrai.cc) for a key; the same key and wallet span every capability, from any language over HTTP. Top-ups, autorecharge and usage live in the docs: https://docs.infrai.cc.
 
 **Nonprofit Live Poll Python: Realtime**
 - **Nonprofit Live Poll Python:** Mint **short-lived client tokens server-side** (`POST /v1/realtime/token/issue`); never ship your project key to the browser.
